@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YapeCausa</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        :root {
+            --yape-purple: #6A2C8E;
+            --yape-teal: #00C7A9;
+            --yape-gray-bg: #F1EEF4;
+            --yape-text-dark: #2A2A2A;
+            --yape-text-gray: #8A8A8A;
+            --yape-line: #E8E8E8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none; /* Evita que se seleccione el texto como en una web */
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Bloqueo de scroll global (efecto PWA) */
+            background-color: white;
+            position: fixed;
+            touch-action: none;
+        }
+
+        /* Contenedor principal de pantallas */
+        #app {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            background-color: white;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Áreas con scroll permitido internamente */
+        .scrollable {
+            flex: 1;
+            overflow-y: auto;
+            touch-action: pan-y; /* Permite scroll vertical interno */
+        }
+
+        /* ----- UTILIDADES ----- */
+        .row { display: flex; flex-direction: row; align-items: center; }
+        .col { display: flex; flex-direction: column; }
+        .spacer { flex: 1; }
+        .h-spacer { width: 8px; }
+        .v-spacer { height: 16px; }
+        .divisor { height: 1px; background-color: var(--yape-line); width: 100%; }
+        
+        .btn-outline {
+            flex: 1; height: 52px; border: 1px solid var(--yape-teal);
+            color: var(--yape-teal); background: transparent;
+            border-radius: 26px; font-weight: bold; font-size: 16px; cursor: pointer;
+        }
+        .btn-solid {
+            flex: 1; height: 52px; border: none;
+            color: white; background: var(--yape-teal);
+            border-radius: 26px; font-weight: bold; font-size: 16px; cursor: pointer;
+        }
+        .btn-solid:disabled { background: #E0E0E0; }
+
+        /* ----- HOME SCREEN ----- */
+        .home-header {
+            background-color: var(--yape-purple);
+            padding: 44px 16px 20px 16px;
+            color: white;
+        }
+        .search-bar {
+            flex: 1; height: 44px; border-radius: 22px;
+            background-color: rgba(255,255,255,0.2);
+            display: flex; align-items: center; padding: 0 16px;
+            margin: 0 8px; color: rgba(255,255,255,0.9); font-size: 14px;
+        }
+        .emoji-circle {
+            width: 40px; height: 40px; border-radius: 50%;
+            background-color: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        .grid-container {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; margin-top: 20px;
+        }
+        .grid-item {
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .grid-icon {
+            width: 56px; height: 56px; border-radius: 16px; background-color: white;
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+        }
+        .grid-label {
+            color: white; font-size: 11px; text-align: center; margin-top: 6px; line-height: 13px;
+        }
+        .promo-banner {
+            background-color: #EDE3F5; border-radius: 16px; padding: 16px; margin-top: 20px; color: var(--yape-text-dark);
+        }
+        .white-card {
+            background: white; border: 1px solid #EEEEEE; border-radius: 12px;
+            padding: 16px; display: flex; align-items: center; color: var(--yape-purple);
+            margin-bottom: 12px; font-weight: 500;
+        }
+        .bottom-bar {
+            padding: 16px; display: flex; gap: 12px; border-top: 1px solid var(--yape-line);
+        }
+
+        /* ----- CONTACTS SCREEN ----- */
+        .top-purple-bar { background-color: var(--yape-purple); height: 40px; width: 100%; }
+        .header-row { padding: 16px; display: flex; align-items: center; font-size: 20px; font-weight: 500; }
+        .back-btn { font-size: 22px; cursor: pointer; padding-right: 16px; }
+        .search-contact {
+            height: 48px; border-radius: 24px; background-color: var(--yape-gray-bg);
+            display: flex; align-items: center; padding: 0 16px; color: var(--yape-text-gray); font-size: 14px;
+        }
+        .contact-row { padding: 12px 0; display: flex; flex-direction: column; cursor: pointer; }
+        .contact-name { font-size: 18px; color: var(--yape-text-dark); }
+        .contact-phone { font-size: 14px; color: var(--yape-text-gray); margin-top: 2px; }
+        .frequent-list { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; touch-action: pan-x;}
+        .frequent-item { display: flex; flex-direction: column; align-items: center; min-width: 60px; cursor:pointer;}
+        .frequent-circle { width: 56px; height: 56px; border-radius: 50%; background-color: var(--yape-gray-bg); display: flex; align-items: center; justify-content: center; font-weight: 500;}
+
+        /* ----- QR SCREEN ----- */
+        #screen-qr { background-color: #3A3A3A; justify-content: space-between; align-items: center;}
+        .qr-box { width: 190px; height: 190px; border: 2px solid white; border-radius: 16px; margin-bottom: 20px; }
+
+        /* ----- AMOUNT SCREEN ----- */
+        .amount-input-container { text-align: center; margin: 20px 24px; }
+        .dest-input {
+            width: 100%; border: none; text-align: center; font-size: 22px; font-weight: bold;
+            color: var(--yape-purple); outline: none; background: transparent;
+        }
+        .amount-display { font-size: 56px; font-weight: bold; color: var(--yape-purple); text-align: center; display: flex; justify-content: center; align-items: center;}
+        .amount-currency { font-size: 28px; color: var(--yape-text-gray); margin-right: 4px; }
+        .limit-badge { background: var(--yape-gray-bg); padding: 6px 16px; border-radius: 16px; color: var(--yape-text-gray); font-size: 13px; align-self: center; margin-top: 12px;}
+        .keypad { background-color: #D6D9DE; padding: 8px 0; display: flex; flex-direction: column; width: 100%;}
+        .key-row { display: flex; width: 100%; padding: 0 4px; }
+        .key {
+            flex: 1; height: 56px; margin: 3px; background: white; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .key.empty { background: transparent; }
+        .key-num { font-size: 22px; color: var(--yape-text-dark); }
+        .key-sub { font-size: 10px; color: var(--yape-text-gray); }
+
+        /* ----- SUCCESS SCREEN ----- */
+        #screen-success { background-color: var(--yape-purple); padding: 0 16px; }
+        .success-card { background: white; border-radius: 20px; padding: 20px; margin-top: 10px; }
+        .success-title { color: var(--yape-purple); font-size: 22px; font-weight: bold; flex:1;}
+        .success-amount { font-size: 40px; font-weight: bold; color: var(--yape-text-dark); margin-top: 8px;}
+        .success-name { font-size: 18px; color: var(--yape-text-dark); margin-bottom: 4px;}
+        .success-date { font-size: 13px; color: var(--yape-text-gray); display: flex; align-items: center; gap: 6px;}
+        .code-box { width: 28px; height: 28px; border-radius: 6px; background-color: var(--yape-gray-bg); display: flex; align-items: center; justify-content: center; font-weight: bold; margin-left: 6px;}
+        .data-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px;}
+        .promo-card { background: rgba(255,255,255,0.12); border-radius: 16px; padding: 16px; margin-top: 16px; color: white;}
+    </style>
+</head>
+<body>
+
+<div id="app">
+    
+    <!-- PANTALLA 1: HOME -->
+    <div id="screen-home" class="screen active">
+        <div class="scrollable">
+            <div class="home-header">
+                <div class="row">
+                    <div class="emoji-circle">👤</div>
+                    <div class="search-bar">🔍 &nbsp; Buscar en Yape</div>
+                    <div class="emoji-circle">🎧</div><div class="h-spacer" style="width: 8px;"></div>
+                    <div class="emoji-circle">🔔</div>
+                </div>
+                <div class="grid-container">
+                    <div class="grid-item"><div class="grid-icon">📱</div><div class="grid-label">Recargar<br>celular</div></div>
+                    <div class="grid-item"><div class="grid-icon">💧</div><div class="grid-label">Yapear<br>servicios</div></div>
+                    <div class="grid-item"><div class="grid-icon">🏷️</div><div class="grid-label">Promos</div></div>
+                    <div class="grid-item"><div class="grid-icon">🛍️</div><div class="grid-label">Aprobar<br>compras</div></div>
+                    <div class="grid-item"><div class="grid-icon">💵</div><div class="grid-label">Créditos</div></div>
+                    <div class="grid-item"><div class="grid-icon">🎮</div><div class="grid-label">Gaming</div></div>
+                    <div class="grid-item"><div class="grid-icon">💲</div><div class="grid-label">Dólares</div></div>
+                    <div class="grid-item"><div class="grid-icon">🌎</div><div class="grid-label">Remesas</div></div>
+                    <div class="grid-item"><div class="grid-icon">🪪</div><div class="grid-label">SOAT</div></div>
+                    <div class="grid-item"><div class="grid-icon">👨‍👩‍👧</div><div class="grid-label">Hijos</div></div>
+                    <div class="grid-item"><div class="grid-icon">🗳️</div><div class="grid-label">Elecciones<br>Generales</div></div>
+                    <div class="grid-item"><div class="grid-icon">➕</div><div class="grid-label">Ver todo</div></div>
+                </div>
+                <div class="promo-banner">
+                    <div style="background: var(--yape-purple); color: white; display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px;">Créditos</div>
+                    <div>Descubre si tienes</div>
+                    <div style="font-weight: bold;">UN CRÉDITO PREAPROBADO</div>
+                </div>
+            </div>
+            <div style="padding: 16px;">
+                <div class="white-card">
+                    <span style="flex:1;">👁 Mostrar saldo</span>
+                </div>
+                <div class="white-card">
+                    <span style="flex:1;">📄 Mostrar movimientos</span>
+                    <span style="font-size: 18px;">⌄</span>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-bar">
+            <button class="btn-outline" onclick="ir('qr')">⬚ Escanear QR</button>
+            <button class="btn-solid" onclick="ir('contacts')">✈ Yapear</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: CONTACTOS -->
+    <div id="screen-contacts" class="screen">
+        <div class="top-purple-bar"></div>
+        <div class="header-row">
+            <span class="back-btn" onclick="volver()">✕</span>
+            <span>Yapear</span>
+        </div>
+        <div class="scrollable" style="padding: 0 16px;">
+            <div class="search-contact">🔍 &nbsp; Busca el celular o contacto</div>
+            <div class="row" style="padding: 12px 0; margin-top: 12px;" onclick="nuevoContacto()">
+                <span style="font-size: 20px;">📱</span>
+                <span style="margin-left: 12px; flex: 1; color: var(--yape-text-dark);">Nuevo número</span>
+                <span style="color: var(--yape-text-gray); font-size: 20px;">›</span>
+            </div>
+            <div class="divisor"></div>
+            
+            <div class="v-spacer"></div>
+            <div style="font-weight: bold; color: var(--yape-text-dark);">Yaperos frecuentes</div>
+            <div class="v-spacer" style="height: 12px;"></div>
+            <div class="frequent-list">
+                <!-- Se llena con JS -->
+            </div>
+
+            <div class="v-spacer" style="height: 20px;"></div>
+            <div style="font-weight: bold; color: var(--yape-text-dark);">Todos tus contactos</div>
+            <div class="v-spacer" style="height: 8px;"></div>
+            <div id="contact-list-container">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: QR -->
+    <div id="screen-qr" class="screen">
+        <div style="width: 100%; text-align: right; padding: 20px;">
+            <span style="color: white; font-size: 24px; cursor: pointer;" onclick="volver()">✕</span>
+        </div>
+        <div class="col" style="align-items: center;">
+            <div class="qr-box"></div>
+            <span style="color: white;">Escanea un QR con tu cámara</span>
+        </div>
+        <div class="col" style="width: 100%; padding: 24px; align-items: center; gap: 16px;">
+            <button class="btn-solid" style="background: white; color: var(--yape-text-dark); width: 100%;">Encender linterna</button>
+            <div style="background: white; width: 100%; border-radius: 16px; padding: 16px; text-align: center; cursor: pointer;" onclick="iniciarYapeo('Evelin Lop*')">
+                🖼 Subir una imagen con QR
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 4: AMOUNT -->
+    <div id="screen-amount" class="screen">
+        <div class="top-purple-bar"></div>
+        <div class="header-row">
+            <span class="back-btn" onclick="volver()">←</span>
+            <span style="flex:1; text-align: center; color: var(--yape-text-dark);">Yapear a</span>
+            <span class="back-btn" style="padding-right:0; padding-left:16px;" onclick="ir('home')">✕</span>
+        </div>
+        
+        <div class="amount-input-container">
+            <input type="text" id="nombreDestinoInput" class="dest-input" value="Jota Car*">
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="col" style="align-items: center; width: 100%;">
+            <div class="amount-display">
+                <span class="amount-currency">S/</span>
+                <span id="montoLabel">0</span>
+            </div>
+            <div class="limit-badge">Puedes yapear hasta S/ 500 diarios</div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div style="text-align: center; color: var(--yape-text-gray); margin-bottom: 8px;">Agregar mensaje</div>
+        <div style="padding: 0 24px;"><div class="divisor"></div></div>
+        <div class="v-spacer"></div>
+
+        <div class="row" style="padding: 0 16px; gap: 12px; margin-bottom: 12px;">
+            <button class="btn-outline">Otros bancos</button>
+            <button id="btnYapear" class="btn-solid" disabled onclick="confirmarYapeo()">Yapear</button>
+        </div>
+
+        <!-- Teclado Numérico Custom -->
+        <div class="keypad">
+            <div class="key-row">
+                <div class="key" onclick="teclear('1')"><span class="key-num">1</span></div>
+                <div class="key" onclick="teclear('2')"><span class="key-num">2</span><span class="key-sub">ABC</span></div>
+                <div class="key" onclick="teclear('3')"><span class="key-num">3</span><span class="key-sub">DEF</span></div>
+            </div>
+            <div class="key-row">
+                <div class="key" onclick="teclear('4')"><span class="key-num">4</span><span class="key-sub">GHI</span></div>
+                <div class="key" onclick="teclear('5')"><span class="key-num">5</span><span class="key-sub">JKL</span></div>
+                <div class="key" onclick="teclear('6')"><span class="key-num">6</span><span class="key-sub">MNO</span></div>
+            </div>
+            <div class="key-row">
+                <div class="key" onclick="teclear('7')"><span class="key-num">7</span><span class="key-sub">PQRS</span></div>
+                <div class="key" onclick="teclear('8')"><span class="key-num">8</span><span class="key-sub">TUV</span></div>
+                <div class="key" onclick="teclear('9')"><span class="key-num">9</span><span class="key-sub">WXYZ</span></div>
+            </div>
+            <div class="key-row">
+                <div class="key" onclick="teclear('.')"><span class="key-num">.</span></div>
+                <div class="key" onclick="teclear('0')"><span class="key-num">0</span></div>
+                <div class="key empty" onclick="borrar()"><span class="key-num">⌫</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 5: SUCCESS -->
+    <div id="screen-success" class="screen scrollable">
+        <div class="row" style="padding: 16px 0;">
+            <span style="color: rgba(255,255,255,0.85); font-size: 24px; font-weight: bold; flex:1;">yape</span>
+            <div class="emoji-circle" style="width: 36px; height: 36px; cursor: pointer;" onclick="ir('home')">✕</div>
+        </div>
+
+        <div class="success-card">
+            <div class="row">
+                <span class="success-title">¡Yapeaste!</span>
+                <span style="color: var(--yape-teal); font-weight: bold;">➦ Compartir</span>
+            </div>
+            <div class="success-amount">S/ <span id="succ-monto">0.00</span></div>
+            <div class="success-name" id="succ-nombre">Nombre</div>
+            <div class="success-date">
+                📅 <span id="succ-fecha"></span> &nbsp;&nbsp;&nbsp; 🕐 <span id="succ-hora"></span>
+            </div>
+
+            <div class="v-spacer"></div><div class="divisor"></div><div class="v-spacer"></div>
+
+            <div class="row" style="font-size: 12px; font-weight: bold; color: var(--yape-text-gray);">
+                <span>CÓDIGO DE SEGURIDAD ℹ</span>
+                <div class="spacer"></div>
+                <div class="row" id="succ-codigo">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+
+            <div class="v-spacer"></div><div class="divisor"></div><div class="v-spacer"></div>
+
+            <div style="font-size: 12px; color: var(--yape-text-gray); margin-bottom: 12px;">DATOS DE LA TRANSACCIÓN</div>
+            <div class="data-row"><span>Nro. de celular</span><strong id="succ-celular"></strong></div>
+            <div class="data-row"><span>Destino</span><strong>Yape</strong></div>
+            <div class="data-row"><span>Nro. de operación</span><strong id="succ-operacion"></strong></div>
+        </div>
+
+        <div class="promo-card">
+            <div style="font-weight: bold; margin-bottom: 8px;">Más en Yape</div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.8);">Espacio para promociones</div>
+        </div>
+        <div class="v-spacer" style="height: 24px;"></div>
+    </div>
+
+</div>
+
+<script>
+    // --- ESTADO GLOBAL (YapeState traducido) ---
+    let pantallaActual = 'home';
+    let historial = [];
+    let montoActual = "0";
+
+    const dataContactos = [
+        { nombre: "Aarom Suarez", numero: "994 673 546" },
+        { nombre: "Alfonso Gutierrez", numero: "994 014 584" },
+        { nombre: "Antonio Cubas", numero: "962 311 831" },
+        { nombre: "Abel Vargas", numero: "939 992 755" },
+        { nombre: "Abigail Trabajo", numero: "926 143 837" },
+        { nombre: "Abuela Maria", numero: "978 231 564" }
+    ];
+
+    const dataFrecuentes = [
+        { ini: "DQ", nom: "Diego Qui*" }, { ini: "LL", nom: "Luis Leo*" },
+        { ini: "SS", nom: "Saith Sol*" }, { ini: "PC", nom: "Piero Car*" },
+        { ini: "RL", nom: "Rubén Lui*" }
+    ];
+
+    // --- NAVEGACIÓN ---
+    function ir(pantallaId) {
+        historial.push(pantallaActual);
+        document.getElementById('screen-' + pantallaActual).classList.remove('active');
+        document.getElementById('screen-' + pantallaId).classList.add('active');
+        pantallaActual = pantallaId;
+    }
+
+    function volver() {
+        if (pantallaActual === 'home') return;
+        let anterior = 'home';
+        if (pantallaActual === 'amount') anterior = 'contacts';
+        
+        document.getElementById('screen-' + pantallaActual).classList.remove('active');
+        document.getElementById('screen-' + anterior).classList.add('active');
+        pantallaActual = anterior;
+        historial.pop();
+    }
+
+    // --- LÓGICA DE CONTACTOS ---
+    function renderizarContactos() {
+        const freqCont = document.querySelector('.frequent-list');
+        freqCont.innerHTML = dataFrecuentes.map(c => `
+            <div class="frequent-item" onclick="iniciarYapeo('${c.nom}')">
+                <div class="frequent-circle">${c.ini}</div>
+                <div style="font-size: 12px; margin-top: 6px; color: var(--yape-text-dark);">${c.nom}</div>
+            </div>
+        `).join('');
+
+        const listCont = document.getElementById('contact-list-container');
+        listCont.innerHTML = dataContactos.map(c => `
+            <div class="contact-row" onclick="iniciarYapeo('${c.nombre}')">
+                <span class="contact-name">${c.nombre}</span>
+                <span class="contact-phone">${c.numero}</span>
+            </div>
+            <div class="divisor"></div>
+        `).join('');
+    }
+
+    function nuevoContacto() {
+        let nombre = prompt("Ingresa el Nombre:");
+        if(!nombre) return;
+        let apellido = prompt("Ingresa el Apellido:");
+        if(!apellido) apellido = "";
+        
+        dataContactos.unshift({ nombre: (nombre + " " + apellido).trim(), numero: "999 999 999" });
+        renderizarContactos();
+    }
+
+    // --- LÓGICA DE YAPEO ---
+    function iniciarYapeo(nombreBruto) {
+        let partes = nombreBruto.split(" ");
+        let destFinal = nombreBruto;
+        
+        // Simular lógica de ofuscación de Kotlin si tiene al menos 2 nombres
+        if(partes.length >= 2 && !nombreBruto.includes("*")) {
+            let p1 = partes[0].charAt(0).toUpperCase() + partes[0].slice(1).toLowerCase();
+            let p2 = partes[1].charAt(0).toUpperCase() + partes[1].slice(1).toLowerCase();
+            destFinal = p1 + " " + p2.substring(0,3) + "*";
+        }
+
+        document.getElementById('nombreDestinoInput').value = destFinal;
+        montoActual = "0";
+        actualizarMontoUI();
+        ir('amount');
+    }
+
+    function teclear(d) {
+        if (montoActual === "0" && d !== ".") {
+            montoActual = d;
+        } else if (d === "." && montoActual.includes(".")) {
+            // Ya tiene punto, no hace nada
+        } else {
+            montoActual += d;
+        }
+        actualizarMontoUI();
+    }
+
+    function borrar() {
+        if (montoActual.length <= 1) {
+            montoActual = "0";
+        } else {
+            montoActual = montoActual.slice(0, -1);
+        }
+        actualizarMontoUI();
+    }
+
+    function actualizarMontoUI() {
+        document.getElementById('montoLabel').innerText = montoActual;
+        let valor = parseFloat(montoActual);
+        document.getElementById('btnYapear').disabled = isNaN(valor) || valor <= 0;
+    }
+
+    function confirmarYapeo() {
+        const loc = 'es-PE';
+        const ahora = new Date();
+        
+        // Formatos de fecha y hora
+        const fechaStr = ahora.toLocaleDateString(loc, { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
+        let horaStr = ahora.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
+
+        // Generar códigos aleatorios
+        const codSeguridad = Math.floor(Math.random() * (999 - 100 + 1) + 100).toString();
+        const numCelular = "*** *** " + Math.floor(Math.random() * (999 - 100 + 1) + 100);
+        const numOperacion = Math.floor(Math.random() * (99999999 - 10000000 + 1) + 10000000).toString();
+
+        // Llenar datos en la UI
+        document.getElementById('succ-monto').innerText = montoActual;
+        document.getElementById('succ-nombre').innerText = document.getElementById('nombreDestinoInput').value;
+        document.getElementById('succ-fecha').innerText = fechaStr;
+        document.getElementById('succ-hora').innerText = horaStr;
+        document.getElementById('succ-celular').innerText = numCelular;
+        document.getElementById('succ-operacion').innerText = numOperacion;
+
+        // Dibujar cuadritos del código de seguridad
+        document.getElementById('succ-codigo').innerHTML = codSeguridad.split('').map(c => 
+            `<div class="code-box">${c}</div>`
+        ).join('');
+
+        ir('success');
+    }
+
+    // Prevención de rebote nativo al arrastrar la pantalla
+    document.addEventListener('touchmove', function(event) {
+        // Solo previene si no estamos dentro de un elemento scrolleable
+        if(!event.target.closest('.scrollable')) {
+            event.preventDefault();
+        }
+    }, { passive: false });
+
+    // Inicializar
+    renderizarContactos();
+
+</script>
+</body>
+</html>
