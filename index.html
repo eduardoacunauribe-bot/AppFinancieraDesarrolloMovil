@@ -68,7 +68,7 @@
         .col { display: flex; flex-direction: column; }
         .spacer { flex: 1; }
         .h-spacer { width: 8px; }
-        .v-spacer { height: 16px; }
+        .v-spacer { height: 4px; }
         .divisor { height: 1px; background-color: var(--yape-line); width: 100%; }
         
         .btn-outline {
@@ -96,9 +96,15 @@
             margin: 2px 8px; color: rgba(255,255,255,0.95); font-size: 14px;
         }
         .emoji-circle {
-            width: 40px; height: 40px; border-radius: 50%;
-            background-color: rgba(255,255,255,0.2);
-            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            width: 36px; 
+            height: 36px; 
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.25); /* Opacidad ajustada a 0.25 */
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 18px; 
+            color: white;
         }
         .grid-container {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; margin-top: 20px;
@@ -165,7 +171,7 @@
 
         /* ----- SUCCESS SCREEN ----- */
         #screen-success { background-color: #732384; padding: 28px 16px 16px 16px; }
-        .success-card { background: white; border-radius: 20px; padding: 20px; margin-top: 18px; }
+        .success-card { background: white; border-radius: 20px; padding: 10px; margin-top: -10px; }
         .share-btn {
             display: inline-flex; align-items: center; gap: 8px;
             color: var(--yape-teal); background: transparent; border: none;
@@ -299,8 +305,8 @@
             display: block;
         }
         .code-box {
-            width: 34px;
-            height: 34px;
+            width: 24px;
+            height: 24px;
             border-radius: 8px;
             background-color: var(--yape-gray-bg);
             display: flex;
@@ -474,9 +480,9 @@
     <!-- PANTALLA 5: SUCCESS -->
     <div id="screen-success" class="screen scrollable">
         <div class="row" style="padding: 16px 0; align-items: center;">
-            <img src="log.png" alt="Yape" class="success-logo" style="width:90px; height:90px; object-fit:contain;" />
+            <img src="log.png" alt="Yape" class="success-logo" style="width:70px; height:70px; object-fit:contain;" />
             <div style="flex:1"></div>
-            <div class="emoji-circle" style="width: 60px; height: 60px; cursor: pointer;" onclick="ir('home')">✕</div>
+            <div class="emoji-circle" style="width: 44px; height: 44px; cursor: pointer;" onclick="ir('home')">✕</div>
         </div>
 
         <div class="success-card">
@@ -522,7 +528,7 @@
             </div>
             <img src="promo.jpg" alt="Promoción" class="promo-card-image" />
         </div>
-        <div class="v-spacer" style="height: 24px;"></div>
+        <div class="v-spacer" style="height: 34px;"></div>
     </div>
 
 </div>
