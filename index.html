@@ -8,6 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700&display=swap');
+    </style>
+    <style>
         :root {
             --yape-purple: #6A2C8E;
             --yape-teal: #00C7A9;
@@ -69,7 +72,7 @@
         .spacer { flex: 1; }
         .h-spacer { width: 8px; }
         .v-spacer { height: 4px; }
-        .divisor { height: 1px; background-color: var(--yape-line); width: 100%; }
+        .divisor { height: 1px; background-color: var(--yape-line); width: 100%;margin-bottom: 13px; }
         
         .btn-outline {
             flex: 1; height: 52px; border: 1px solid var(--yape-teal);
@@ -120,12 +123,12 @@
             color: white; font-size: 11px; text-align: center; margin-top: 6px; line-height: 13px;
         }
         .promo-banner {
-            background-color: #EDE3F5; border-radius: 16px; padding: 16px; margin-top: 20px; color: var(--yape-text-dark);
+            background-color: #EDE3F5; border-radius: 16px; padding: 16px; margin-top: 28px; color: var(--yape-text-dark);
         }
         .white-card {
             background: white; border: 1px solid #EEEEEE; border-radius: 12px;
-            padding: 16px; display: flex; align-items: center; color: var(--yape-purple);
-            margin-bottom: 12px; font-weight: 500;
+            padding: 22px; display: flex; align-items: center; color: var(--yape-purple);
+            margin-top: -8px; margin-bottom: 12px; font-weight: 500;
         }
         .bottom-bar {
             padding: 16px; display: flex; gap: 12px; border-top: 1px solid var(--yape-line);
@@ -157,7 +160,10 @@
             color: var(--yape-purple); outline: none; background: transparent;
         }
         .amount-display { font-size: 56px; font-weight: bold; color: var(--yape-purple); text-align: center; display: flex; justify-content: center; align-items: center;}
-        .amount-currency { font-size: 28px; color: var(--yape-text-gray); margin-right: 4px; }
+        /* Currency smaller and positioned slightly above-left of the main amount */
+        .amount-display { font-size: 56px; font-weight: bold; color: var(--yape-purple); text-align: center; display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+        /* Currency smaller and positioned slightly above-left of the main amount */
+        .amount-currency { font-size: 0.5em; color: var(--yape-text-gray); transform: translateY(0.25em); display: inline-block; }
         .limit-badge { background: var(--yape-gray-bg); padding: 6px 16px; border-radius: 16px; color: var(--yape-text-gray); font-size: 13px; align-self: center; margin-top: 12px;}
         .keypad { background-color: #D6D9DE; padding: 8px 0; display: flex; flex-direction: column; width: 100%;}
         .key-row { display: flex; width: 100%; padding: 0 4px; }
@@ -173,13 +179,22 @@
         #screen-success { background-color: #732384; padding: 28px 16px 16px 16px; }
         .success-card { background: white; border-radius: 20px; padding: 10px; margin-top: -10px; }
         .share-btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            color: var(--yape-teal); background: transparent; border: none;
-            font-weight: bold; font-size: 16px; cursor: pointer; padding: 6px 8px;
-            border-radius: 12px;
+            background: transparent;
+            border: none;
+            color: var(--yape-teal); /* Usa el color turquesa corporativo */
+            display: flex;
+            align-items: center;
+            gap: 6px; /* Espacio perfecto entre el ícono y la palabra */
+            font-size: 16px;
+            font-weight: 500; /* Letra un poco más gruesa que lo normal, sin llegar a ser Bold */
+            cursor: pointer;
+            padding: 0;
+            margin-top:15px;
         }
+
         .share-icon {
-            width: 20px; height: 20px; display: inline-block; color: var(--yape-teal);
+            width: 22px;
+            height: 22px;
         }
         .success-logo {
             width: 66px;
@@ -199,17 +214,46 @@
                 transform: translateX(0);
             }
         }
-        .success-title { color: var(--yape-purple); font-size: 22px; font-weight: bold; flex:1;}
-        .success-amount { font-size: 40px; font-weight: bold; color: var(--yape-text-dark); margin-top: 8px;}
-        .success-name { font-size: 20px; color: var(--yape-text-dark); margin-bottom: 10px; font-weight: 700;}
+        .success-title { color: var(--yape-purple); font-size: 22px; font-weight: bold; flex:1;margin-top:15px;}
+        .success-amount { 
+            font-size: 40px; 
+            font-weight: 500; 
+            color: var(--yape-text-dark); 
+            margin-top: 8px; 
+            margin-bottom: 8px; 
+            display: flex; 
+            align-items: flex-start; /* Esto "pega" el S/ y el número al techo del contenedor */
+            gap: 6px; /* Reduje un poco el gap para que se vea más natural */
+        }
+
+        .success-amount .amount-currency { 
+            font-family: 'Nunito Sans', sans-serif; 
+            font-weight: 700;      /* Esto aplica la negrita real */
+            font-size: 22px;       /* Tamaño que definimos antes */
+            color: var(--yape-text-dark); 
+            line-height: 1; 
+            margin-top: 0px;       /* Tu ajuste para que la S/ suba */
+            display: inline-block; 
+        }
+
+        #succ-monto { 
+            line-height: 1; 
+        }
+        .success-name { 
+            font-size: 20px; 
+            color: var(--yape-text-dark); 
+            margin-bottom: 10px; 
+            font-weight: 500; /* Cambiado de '700' a '500'. Si lo quieres aún más delgado, pon 'normal' o '400' */
+        }
         .success-date {
-            font-size: 13px;
+            font-size: 14px;
             color: var(--yape-text-gray);
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 0;
+            gap: 1px;
+            padding: 0px 0;
             flex-wrap: wrap;
+            margin-bottom: 15px;
         }
         .success-date span,
         .success-date svg {
@@ -239,14 +283,15 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 18px;
-            height: 18px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
             background: #00C7A9;
             color: white;
-            font-size: 12px;
+            font-size: 8px;
             font-weight: 700;
-            margin-left: 6px;
+            margin-left: 2px;
+            margin-bottom: 0px;
         }
         .data-section-title {
             font-size: 12px;
@@ -257,9 +302,10 @@
         .data-row {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
-            font-size: 14px;
-            color: #4A4A4A;
+            padding: 5px 0;
+            font-size: 15px;
+            color: #1e1d1d;
+            font-weight: 1000;
         }
         .data-row span,
         .data-label {
@@ -268,12 +314,21 @@
         }
         .data-row strong {
             color: #1F1F1F;
-            font-weight: 700;
+            font-weight: 100;
+            margin-top: -1px;
         }
+        .data-row strong.bold-value {
+            font-weight: 500;
+        }
+        #succ-celular,
+        #succ-operacion {
+            font-weight: 500;
+        }
+        
         .promo-card {
             background: #5C1C66;
             padding: 16px;
-            margin-top: 18px;
+            margin-top: 10px;
             color: white;
             border-radius: 20px;
         }
@@ -281,7 +336,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 10px;
             font-size: 16px;
             font-weight: 700;
@@ -312,10 +367,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 900;
+            font-weight: 750;
             font-size: 16px;
             color: #1F1F1F;
             margin-left: 6px;
+            margin-bottom: 15px;
         }
     </style>
 </head>
@@ -489,13 +545,18 @@
             <div class="row">
                 <span class="success-title">¡Yapeaste!</span>
                 <button class="share-btn" onclick="compartir()">
-                    <svg class="share-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.02-4.11c.53.5 1.23.81 2.01.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.91 9.81C8.38 9.31 7.68 9 6.9 9 5.24 9 4 10.34 4 12s1.24 3 2.9 3c.78 0 1.48-.31 2.01-.81l7.12 4.17c-.05.21-.07.43-.07.64 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z" />
+                    <!-- Nuevo SVG con estilo "Outline" (hueco) -->
+                    <svg class="share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                     </svg>
                     <span>Compartir</span>
                 </button>
             </div>
-            <div class="success-amount">S/ <span id="succ-monto">0.00</span></div>
+            <div class="success-amount"><span class="amount-currency">S/</span><span id="succ-monto">0.00</span></div>
             <div class="success-name" id="succ-nombre">Nombre</div>
             <div class="success-date">
                 <span class="date-item"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zm0-13H5V6h14v1z" fill="currentColor"/></svg> <span id="succ-fecha"></span></span>
@@ -505,8 +566,8 @@
 
             <div class="v-spacer"></div><div class="divisor"></div><div class="v-spacer"></div>
 
-            <div class="row" style="font-size: 12px; font-weight: bold; color: var(--yape-text-gray);">
-                <span style="display: inline-flex; align-items: center; gap: 6px;">CÓDIGO DE SEGURIDAD <span class="info-badge">!</span></span>
+            <div class="row" style="font-size: 11px; font-weight: bold; color: var(--yape-text-gray);">
+                <span style="display: inline-flex; align-items: center; gap: 6px;margin-bottom: 12px;">CÓDIGO DE SEGURIDAD <span class="info-badge">!</span></span>
                 <div class="spacer"></div>
                 <div class="row" id="succ-codigo">
                     <!-- Se llena con JS -->
@@ -515,9 +576,9 @@
 
             <div class="v-spacer"></div><div class="divisor"></div><div class="v-spacer"></div>
 
-            <div style="font-size: 12px; color: var(--yape-text-gray); margin-bottom: 12px;">DATOS DE LA TRANSACCIÓN</div>
+            <div style="font-size: 11px;font-weight: bold; color: var(--yape-text-gray); margin-bottom: 12px;">DATOS DE LA TRANSACCIÓN</div>
             <div class="data-row"><span class="data-label">Nro. de celular</span><strong id="succ-celular"></strong></div>
-            <div class="data-row"><span class="data-label">Destino</span><strong>Yape</strong></div>
+            <div class="data-row"><span class="data-label">Destino</span><strong class="bold-value">Yape</strong></div>
             <div class="data-row"><span class="data-label">Nro. de operación</span><strong id="succ-operacion"></strong></div>
         </div>
 
